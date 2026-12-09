@@ -12,8 +12,14 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Acesso à tabela {@code medicamentos} (aplicações, períodos de carência, listagem e remoção).
+ */
 public class MedicamentoDAO {
 
+    /**
+     * Cadastra um medicamento aplicado ao {@code animalId} e devolve o ID gerado.
+     */
     public int cadastrar(int animalId, String nome, String finalidade, String dose,
                          String via, String frequencia, String inicio, String fim,
                          Integer carenciaCarne, Integer carenciaLeite,
@@ -53,6 +59,9 @@ public class MedicamentoDAO {
         }
     }
 
+    /**
+     * Lista todos os medicamentos aplicados aos animais do {@code usuarioId}.
+     */
     public List<Map<String, Object>> listar(int usuarioId) throws SQLException {
         String sql = """
                 SELECT m.id, m.animal_id, m.nome, m.finalidade, m.dose, m.via,
@@ -84,6 +93,7 @@ public class MedicamentoDAO {
                     item.put("frequencia", rs.getString("frequencia"));
                     item.put("inicio", rs.getString("data_inicio"));
                     item.put("fim", rs.getString("data_ultima_aplicacao"));
+                    // Usa getObject(..., Integer.class) para preservar NULL sem virar 0 no cálculo de carência.
                     item.put("carenciaCarne", rs.getObject("carencia_carne_dias", Integer.class));
                     item.put("carenciaLeite", rs.getObject("carencia_leite_dias", Integer.class));
                     item.put("veterinario", rs.getString("veterinario"));
@@ -96,6 +106,9 @@ public class MedicamentoDAO {
         return lista;
     }
 
+    /**
+     * Remove um medicamento garantindo pelo {@code USING animais} que pertence ao usuário.
+     */
     public boolean remover(int id, int usuarioId) throws SQLException {
         String sql = """
                 DELETE FROM medicamentos m

@@ -73,7 +73,8 @@ async function adicionarPeso() {
     );
   }
 
-    try {
+  // Grava a pesagem no banco e atualiza o gráfico com o novo registro.
+  try {
     const res = await api('/api/pesos', 'POST', registro);
     registro.id = res.id;
     pesos.unshift(registro);
@@ -95,6 +96,7 @@ async function removerPeso(evento) {
   const id = confirmarRemocao(evento);
   if (id === null) return;
 
+  // Exclui a pesagem no banco e atualiza a tabela e o gráfico.
   try {
     await api(`/api/pesos?id=${id}&usuarioId=${usuarioId}`, 'DELETE');
     pesos = pesos.filter((p) => String(p.id) !== id);

@@ -16,8 +16,14 @@ import java.sql.SQLException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * Servidor HTTP leve usando {@link HttpServer} nativo do Java 21.
+ * Expoe as rotas da API {@code /api/*} ligadas aos DAOs do Neon DB e entrega
+ * os arquivos estáticos da pasta {@code frontend/}.
+ */
 public class Servidor {
 
+    // serializeNulls() garante que campos opcionais nulos apareçam no JSON como null.
     private static final Gson gson = new GsonBuilder().serializeNulls().create();
 
     private static final UsuarioDAO usuarioDao = new UsuarioDAO();
@@ -29,6 +35,7 @@ public class Servidor {
     private static final PesagemDAO pesagemDao = new PesagemDAO();
 
     public static void main(String[] args) throws IOException {
+        // No Render a porta vem pela variável PORT; localmente usa 8080 como padrão.
         String portaEnv = System.getenv("PORT");
         int porta = (portaEnv != null && !portaEnv.isBlank()) ? Integer.parseInt(portaEnv) : 8080;
         HttpServer server = HttpServer.create(new InetSocketAddress(porta), 0);
@@ -174,7 +181,7 @@ public class Servidor {
         server.createContext("/", Servidor::servirFrontend);
 
         server.start();
-        System.out.println("Servidor RebanTech rodando em: http://localhost:8080");
+        System.out.println("Servidor RebanTech rodando na porta: " + porta);
     }
 
     // ---------- Funções auxiliares do servidor ----------
@@ -184,6 +191,7 @@ public class Servidor {
         void executar() throws Exception;
     }
 
+    // Envolve cada rota com CORS, tratamento de OPTIONS e conversão de erros para JSON.
     private static void tratar(HttpExchange ex, Acao acao) throws IOException {
         adicionarCors(ex);
         if ("OPTIONS".equalsIgnoreCase(ex.getRequestMethod())) {
@@ -194,6 +202,7 @@ public class Servidor {
         try {
             acao.executar();
         } catch (SQLException e) {
+            // SQLState 23505 indica violação de chave única (ex.: usuário, brinco ou pesagem duplicada).
             if ("23505".equals(e.getSQLState())) {
                 enviarJson(ex, 409, Map.of("erro", "Registro duplicado no banco de dados."));
             } else {
@@ -206,6 +215,7 @@ public class Servidor {
         }
     }
 
+    // Localiza a pasta frontend/ (rodando de backend/ ou da raiz) e envia o arquivo pedido.
     private static void servirFrontend(HttpExchange ex) throws IOException {
         Path pasta = Files.exists(Path.of("../frontend"))
                 ? Path.of("../frontend").toAbsolutePath().normalize()
@@ -214,6 +224,7 @@ public class Servidor {
         String rota = ex.getRequestURI().getPath();
         if ("/".equals(rota)) rota = "/index.html";
 
+        // Garante que o caminho resolvido não saia de dentro da pasta frontend/.
         Path arquivo = pasta.resolve(rota.substring(1)).normalize();
         if (!arquivo.startsWith(pasta) || !Files.exists(arquivo) || Files.isDirectory(arquivo)) {
             byte[] msg = "404 - Não encontrado".getBytes(StandardCharsets.UTF_8);
@@ -265,6 +276,7 @@ public class Servidor {
         ex.close();
     }
 
+    // Lê um parâmetro da query string da URL (ex.: ?id=3&usuarioId=1).
     private static String param(HttpExchange ex, String chave) {
         String query = ex.getRequestURI().getRawQuery();
         if (query == null) return "";
@@ -282,6 +294,7 @@ public class Servidor {
         return v == null ? null : v.toString();
     }
 
+    // Gson desserializa números genéricos como Double; converte com segurança para Integer.
     private static Integer numInt(Map<?, ?> m, String k) {
         Object v = m.get(k);
         if (v == null || v.toString().isBlank()) return null;

@@ -3,6 +3,9 @@ package app;
 import dao.AnimalDAO;
 import dao.UsuarioDAO;
 
+/**
+ * Classe simples para testar no terminal a conexão com o Neon DB e os DAOs iniciais.
+ */
 public class TesteConexao {
 
     public static void main(String[] args) {
@@ -10,6 +13,7 @@ public class TesteConexao {
             UsuarioDAO usuarioDao = new UsuarioDAO();
             AnimalDAO animalDao = new AnimalDAO();
 
+            // Reaproveita o usuário de teste se ele já existir no banco.
             int userId = usuarioDao.entrar("gustavo2", "123456");
             if (userId == -1) {
                 userId = usuarioDao.cadastrar("gustavo2", "123456");

@@ -32,6 +32,7 @@ $('auth-ok').onclick = enviarAuth;
 // ---------- Saída da conta ----------
 
 $('sair').onclick = () => {
+  // Remove a sessão salva e limpa os dados em memória da conta atual.
   localStorage.removeItem('sessao');
   localStorage.removeItem('sessaoId');
 
@@ -197,6 +198,7 @@ window.matchMedia('(prefers-color-scheme: dark)')
 
 window.onhashchange = mostrarTela;
 
+// Se já houver sessão salva no navegador, busca os dados atualizados do banco.
 if (usuario && usuarioId) {
   if (!location.hash) {
     location.hash = '#dashboard';
@@ -207,6 +209,7 @@ if (usuario && usuarioId) {
       listar();
     })
     .catch(() => {
+      // Encerra a sessão local se o servidor recusar ou o usuário não existir mais.
       localStorage.removeItem('sessao');
       localStorage.removeItem('sessaoId');
       usuario = null;

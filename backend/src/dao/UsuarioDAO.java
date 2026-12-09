@@ -9,8 +9,14 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.HexFormat;
 
+/**
+ * Acesso à tabela {@code usuarios} para cadastro e autenticação de contas.
+ */
 public class UsuarioDAO {
 
+    /**
+     * Cadastra um novo usuário com senha em hash SHA-256 e retorna o ID gerado.
+     */
     public int cadastrar(String nome, String senha) throws SQLException {
         String sql = "INSERT INTO usuarios (nome, senha_hash) VALUES (?, ?) RETURNING id";
 
@@ -27,6 +33,10 @@ public class UsuarioDAO {
         }
     }
 
+    /**
+     * Valida usuário e senha comparando o hash salvo no banco.
+     * Retorna o ID do usuário ou {@code -1} se as credenciais forem inválidas.
+     */
     public int entrar(String nome, String senha) throws SQLException {
         String sql = "SELECT id, senha_hash FROM usuarios WHERE nome = ?";
 
@@ -37,12 +47,12 @@ public class UsuarioDAO {
 
             try (ResultSet rs = ps.executeQuery()) {
                 if (!rs.next()) {
-                    return -1; // usuário não encontrado
+                    return -1; // Usuário não encontrado.
                 }
 
                 String hashSalvo = rs.getString("senha_hash");
                 if (!hashSalvo.equals(gerarHash(senha))) {
-                    return -1; // senha incorreta
+                    return -1; // Senha incorreta.
                 }
 
                 return rs.getInt("id");
@@ -50,7 +60,7 @@ public class UsuarioDAO {
         }
     }
 
-    // Transforma a senha em texto embaralhado (SHA-256) para não salvar senha pura no banco
+    // Gera hash SHA-256 em hexadecimal para nunca salvar a senha em texto puro no banco.
     private String gerarHash(String senha) {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");

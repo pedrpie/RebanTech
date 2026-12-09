@@ -12,8 +12,14 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Acesso à tabela {@code consultas} (atendimentos veterinários, listagem e remoção).
+ */
 public class ConsultaDAO {
 
+    /**
+     * Registra uma consulta veterinária para o {@code animalId} e devolve o ID gerado.
+     */
     public int cadastrar(int animalId, String veterinario, String crmv, String data,
                          String motivo, String tipo, Double peso, Double temperatura,
                          String avaliacao, String diagnostico, String prescricao,
@@ -54,6 +60,9 @@ public class ConsultaDAO {
         }
     }
 
+    /**
+     * Lista todas as consultas dos animais pertencentes ao {@code usuarioId}.
+     */
     public List<Map<String, Object>> listar(int usuarioId) throws SQLException {
         String sql = """
                 SELECT c.id, c.animal_id, c.veterinario, c.crmv, c.data, c.motivo,
@@ -82,6 +91,7 @@ public class ConsultaDAO {
                     item.put("data", rs.getString("data"));
                     item.put("motivo", rs.getString("motivo"));
                     item.put("tipo", rs.getString("tipo_atendimento"));
+                    // Checa getObject antes de getDouble para não transformar NULL em 0.0.
                     item.put("peso", rs.getObject("peso_kg") == null ? null : rs.getDouble("peso_kg"));
                     item.put("temperatura", rs.getObject("temperatura_c") == null ? null : rs.getDouble("temperatura_c"));
                     item.put("avaliacao", rs.getString("avaliacao_clinica"));
@@ -97,6 +107,9 @@ public class ConsultaDAO {
         return lista;
     }
 
+    /**
+     * Remove uma consulta garantindo pelo {@code USING animais} que pertence ao usuário.
+     */
     public boolean remover(int id, int usuarioId) throws SQLException {
         String sql = """
                 DELETE FROM consultas c

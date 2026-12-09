@@ -1,5 +1,4 @@
-// Projeto de exemplo: tudo fica salvo no localStorage.
-// Autenticação temporária, com senhas sem criptografia.
+// Sessão fica no localStorage; os dados do rebanho são salvos no PostgreSQL via API Java.
 
 // ---------- Funções auxiliares ----------
 
@@ -38,8 +37,9 @@ function dataFutura(data) {
   return data && new Date(data + 'T00:00:00') > hojeLocal();
 }
 
-// ---------- Armazenamento ----------
+// ---------- Armazenamento e conexão com o banco ----------
 
+// Mantém apenas o usuário logado no navegador; as listas vêm do banco de dados.
 let usuario = ler('sessao', null);
 let usuarioId = ler('sessaoId', null);
 
@@ -57,7 +57,7 @@ let pesos = [];
 
 let modo = 'entrar';
 
-// Envia pedidos para a API Java e devolve a resposta em JSON
+// Envia requisições JSON para a API Java e trata erros retornados pelo servidor.
 async function api(caminho, metodo = 'GET', corpo = null) {
   const opcoes = { method: metodo, headers: {} };
 
@@ -76,10 +76,12 @@ async function api(caminho, metodo = 'GET', corpo = null) {
   return dados;
 }
 
-// Busca todas as 6 listas do usuário direto no PostgreSQL (via Java)
+// Busca todas as listas do usuário no PostgreSQL após login ou recarregamento.
 async function carregarDadosDoBanco() {
   if (!usuarioId) return;
+
   const dados = await api('/api/dados?usuarioId=' + usuarioId);
+
   animais = dados.animais || [];
   vacinas = dados.vacinas || [];
   doencas = dados.doencas || [];

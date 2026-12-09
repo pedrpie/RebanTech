@@ -57,6 +57,7 @@ async function adicionarVacina() {
     );
   }
 
+  // Grava a vacina no banco e atualiza o registro local com o id retornado.
   try {
     const res = await api('/api/vacinas', 'POST', vacina);
     vacina.id = res.id;
@@ -105,6 +106,7 @@ async function removerVacina(evento) {
   const id = confirmarRemocao(evento);
   if (id === null) return;
 
+  // Exclui a vacina no banco e remove da lista em tela.
   try {
     await api(`/api/vacinas?id=${id}&usuarioId=${usuarioId}`, 'DELETE');
     vacinas = vacinas.filter((v) => String(v.id) !== id);

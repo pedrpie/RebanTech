@@ -12,8 +12,14 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Acesso à tabela {@code doencas} (registro clínico, listagem por usuário e remoção).
+ */
 public class DoencaDAO {
 
+    /**
+     * Cadastra um registro de doença para o {@code animalId} informado e devolve o ID gerado.
+     */
     public int cadastrar(int animalId, String nome, String data, String gravidade,
                          String sintomas, String diagnostico, String situacao,
                          String recuperacao, String tratamento, String responsavel)
@@ -48,7 +54,11 @@ public class DoencaDAO {
         }
     }
 
+    /**
+     * Lista todas as doenças dos animais pertencentes ao {@code usuarioId}.
+     */
     public List<Map<String, Object>> listar(int usuarioId) throws SQLException {
+        // JOIN com animais para filtrar apenas registros do rebanho do usuário.
         String sql = """
                 SELECT d.id, d.animal_id, d.nome, d.data_identificacao, d.gravidade,
                        d.sintomas, d.diagnostico, d.situacao, d.data_recuperacao,
@@ -87,6 +97,9 @@ public class DoencaDAO {
         return lista;
     }
 
+    /**
+     * Remove um registro de doença garantindo pelo {@code USING animais} que é do usuário.
+     */
     public boolean remover(int id, int usuarioId) throws SQLException {
         String sql = """
                 DELETE FROM doencas d

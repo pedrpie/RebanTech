@@ -191,6 +191,7 @@ async function adicionarAnimal() {
     return aviso($('msg'), erro, true);
   }
 
+  // Envia o animal para o banco e guarda o id gerado pelo PostgreSQL.
   try {
     const res = await api('/api/animais', 'POST', { usuarioId, ...animal });
     animal.id = res.id;
@@ -211,9 +212,9 @@ async function removerAnimal(evento) {
 
   if (id === null) return;
 
+  // Remove do banco e recarrega as listas por causa do ON DELETE CASCADE nos registros vinculados.
   try {
     await api(`/api/animais?id=${id}&usuarioId=${usuarioId}`, 'DELETE');
-    // Recarrega do banco porque ON DELETE CASCADE também apaga vacinas/pesos desse animal
     await carregarDadosDoBanco();
     listar();
   } catch (e) {

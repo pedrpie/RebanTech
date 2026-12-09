@@ -11,8 +11,14 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Acesso à tabela {@code pesagens} (controle de peso dos animais, listagem e remoção).
+ */
 public class PesagemDAO {
 
+    /**
+     * Registra uma pesagem em kg para o {@code animalId} e devolve o ID gerado.
+     */
     public int cadastrar(int animalId, String data, double peso, String observacoes)
             throws SQLException {
 
@@ -37,6 +43,9 @@ public class PesagemDAO {
         }
     }
 
+    /**
+     * Lista todas as pesagens dos animais pertencentes ao {@code usuarioId}.
+     */
     public List<Map<String, Object>> listar(int usuarioId) throws SQLException {
         String sql = """
                 SELECT p.id, p.animal_id, p.data, p.peso_kg, p.observacoes
@@ -68,6 +77,9 @@ public class PesagemDAO {
         return lista;
     }
 
+    /**
+     * Remove uma pesagem garantindo pelo {@code USING animais} que pertence ao usuário.
+     */
     public boolean remover(int id, int usuarioId) throws SQLException {
         String sql = """
                 DELETE FROM pesagens p

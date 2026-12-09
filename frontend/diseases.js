@@ -92,7 +92,8 @@ async function adicionarDoenca() {
     );
   }
 
-    try {
+  // Salva o registro da doença no banco e guarda o id retornado.
+  try {
     const res = await api('/api/doencas', 'POST', doenca);
     doenca.id = res.id;
     doencas.unshift(doenca);
@@ -167,6 +168,7 @@ async function removerDoenca(evento) {
   const id = confirmarRemocao(evento);
   if (id === null) return;
 
+  // Remove o registro de doença do banco e atualiza a lista na tela.
   try {
     await api(`/api/doencas?id=${id}&usuarioId=${usuarioId}`, 'DELETE');
     doencas = doencas.filter((d) => String(d.id) !== id);

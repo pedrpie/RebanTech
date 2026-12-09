@@ -100,7 +100,8 @@ async function adicionarConsulta() {
     );
   }
 
-    try {
+  // Salva a consulta veterinária no banco e guarda o id retornado.
+  try {
     const res = await api('/api/consultas', 'POST', consulta);
     consulta.id = res.id;
     consultas.unshift(consulta);
@@ -165,6 +166,7 @@ async function removerConsulta(evento) {
   const id = confirmarRemocao(evento);
   if (id === null) return;
 
+  // Exclui a consulta no banco e atualiza a lista na tela.
   try {
     await api(`/api/consultas?id=${id}&usuarioId=${usuarioId}`, 'DELETE');
     consultas = consultas.filter((c) => String(c.id) !== id);

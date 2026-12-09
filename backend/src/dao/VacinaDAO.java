@@ -12,8 +12,14 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Acesso à tabela {@code vacinas} (cadastro, listagem por usuário e remoção).
+ */
 public class VacinaDAO {
 
+    /**
+     * Registra uma aplicação de vacina para o {@code animalId} informado e devolve o ID gerado.
+     */
     public int cadastrar(int animalId, String nome, String data, String dose,
                          String lote, String proxima, String responsavel, String observacoes)
             throws SQLException {
@@ -34,6 +40,7 @@ public class VacinaDAO {
             ps.setString(4, dose);
             ps.setString(5, textoOuNull(lote));
 
+            // Próxima dose é opcional; grava NULL quando não preenchida.
             if (proxima == null || proxima.isBlank()) {
                 ps.setNull(6, Types.DATE);
             } else {
@@ -50,7 +57,11 @@ public class VacinaDAO {
         }
     }
 
+    /**
+     * Lista todas as vacinas dos animais pertencentes ao {@code usuarioId}.
+     */
     public List<Map<String, Object>> listar(int usuarioId) throws SQLException {
+        // JOIN com animais porque o vínculo com usuario_id fica na tabela animais.
         String sql = """
                 SELECT v.id, v.animal_id, v.nome, v.data_aplicacao, v.dose,
                        v.lote, v.proxima_dose, v.responsavel, v.observacoes
@@ -86,6 +97,9 @@ public class VacinaDAO {
         return lista;
     }
 
+    /**
+     * Remove uma vacina garantindo via {@code USING animais} que pertence ao usuário logado.
+     */
     public boolean remover(int id, int usuarioId) throws SQLException {
         String sql = """
                 DELETE FROM vacinas v

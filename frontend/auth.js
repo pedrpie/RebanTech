@@ -131,6 +131,7 @@ async function enviarAuth() {
     return aviso($('auth-msg'), erro, true);
   }
 
+  // Valida usuário e senha no banco de dados através da API Java.
   try {
     const rota = modo === 'criar' ? '/api/cadastro' : '/api/login';
     const conta = await api(rota, 'POST', { nome, senha });
@@ -144,6 +145,7 @@ async function entrar(nome, id) {
   usuario = nome;
   usuarioId = id;
 
+  // Salva a sessão no navegador e carrega os dados do usuário direto do banco.
   salvar('sessao', nome);
   salvar('sessaoId', id);
 

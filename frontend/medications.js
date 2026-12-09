@@ -98,7 +98,8 @@ async function adicionarMedicamento() {
     );
   }
 
-    try {
+  // Salva o medicamento no banco e guarda o id gerado pelo PostgreSQL.
+  try {
     const res = await api('/api/medicamentos', 'POST', medicamento);
     medicamento.id = res.id;
     medicamentos.unshift(medicamento);
@@ -228,6 +229,7 @@ async function removerMedicamento(evento) {
   const id = confirmarRemocao(evento);
   if (id === null) return;
 
+  // Exclui o medicamento no banco e atualiza a tabela.
   try {
     await api(`/api/medicamentos?id=${id}&usuarioId=${usuarioId}`, 'DELETE');
     medicamentos = medicamentos.filter((m) => String(m.id) !== id);
